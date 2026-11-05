@@ -1,9 +1,9 @@
-fll-installer (0.11.5.13) unstable; urgency=medium
+fll-installer (0.11.5.13) UNRELEASED; urgency=medium
 
   [ Axel Konrad ]
   * Fixed entry-token if the file system is btrfs.
   
- -- Axel Konrad <ak-li@siduction.org>  Thu, 05 Nov 2026 12:17:44 +0100
+ -- Axel Konrad <axel.konrad@mailbox.org>  Thu, 05 Nov 2026 12:26:39 +0100
 
 fll-installer (0.11.5.12) unstable; urgency=medium
 
