@@ -27,31 +27,36 @@ prepare_bootmanager() {
 	
 	progress "Prepare boot manager"
 	
-	logit "Create files 'os-release' and 'entry-token'"
+	logit "Create files 'entry-token' and 'os-release'"
 	
 	. /etc/default/distro
-	echo "$FLL_DISTRO_NAME-$FLL_FLAVOUR"  > /etc/kernel/entry-token
+	
+	if [ "$HD_FSTYPE" = "btrfs" ]; then
+		echo "$FLL_DISTRO_NAME-$FLL_FLAVOUR-snapshot-@" > /etc/kernel/entry-token
+	else
+		echo "$FLL_DISTRO_NAME-$FLL_FLAVOUR" > /etc/kernel/entry-token
+	fi
 
-	# Remove symlink.
+	# If /etc/os-release is a link, remove it.
 	if [ -h /etc/os-release ]; then
 		rm /etc/os-release
-
-		name_firstup=$(echo $FLL_DISTRO_CODENAME_SAFE | sed -e 's/\(.\)/\u\1/')
-		flav_upper=$(echo $FLL_FLAVOUR | tr '[:lower:]' '[:upper:]')
-
-		cat <<-EOF > /etc/os-release
-		PRETTY_NAME="$FLL_DISTRO_NAME $name_firstup $flav_upper"
-		NAME="$FLL_DISTRO_NAME"
-		VERSION_CODENAME=$FLL_DISTRO_CODENAME_SAFE
-		VERSION="$name_firstup"
-		VARIANT="$flav_upper"
-		VARIANT_ID=$FLL_FLAVOUR
-		ID=$FLL_DISTRO_NAME
-		ID_LIKE=debian
-		HOME_URL="https://siduction.org"
-		SUPPORT_URL="https://forum.siduction.org"
-		EOF
 	fi
+
+	name_firstup=$(echo $FLL_DISTRO_CODENAME_SAFE | sed -e 's/\(.\)/\u\1/')
+	flav_upper=$(echo $FLL_FLAVOUR | tr '[:lower:]' '[:upper:]')
+
+	cat <<-EOF > /etc/os-release
+	PRETTY_NAME="$FLL_DISTRO_NAME $name_firstup $flav_upper"
+	NAME="$FLL_DISTRO_NAME"
+	VERSION_CODENAME=$FLL_DISTRO_CODENAME_SAFE
+	VERSION="$name_firstup"
+	VARIANT="$flav_upper"
+	VARIANT_ID=$FLL_FLAVOUR
+	ID=$FLL_DISTRO_NAME
+	ID_LIKE=debian
+	HOME_URL="https://siduction.org"
+	SUPPORT_URL="https://forum.siduction.org"
+	EOF
 	
 	# Check which boot manager was selected.
 	if [ "$BOOT_LOADER" = "GRUB" ]; then
